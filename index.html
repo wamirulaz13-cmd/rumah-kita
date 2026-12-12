@@ -195,6 +195,18 @@ nav a.on{background:light-dark(rgba(255,255,255,.65),rgba(255,255,255,.12));box-
 .ico{box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
 #toast{-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);background:light-dark(rgba(58,49,64,.82),rgba(241,233,240,.85))}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.card,.bar,nav,#sheet form{background:var(--card)}}
+.pgEmo{font-size:clamp(72px,22vw,100px);line-height:1.15;text-align:center;margin:10px 0 2px}
+.pgSz{text-align:center;font-size:18px;font-weight:700}
+.pgSz b{color:var(--mauve)}
+.pgCnt{display:flex;align-items:baseline;justify-content:center;gap:14px;margin:4px 0 10px}
+.pgCnt b{font-size:64px;line-height:1;color:var(--mauve)}
+.pgCnt span{font-size:22px;font-weight:800;color:var(--mute);font-variant-numeric:tabular-nums}
+.pgTap{display:block;width:100%;min-height:96px;border:0;border-radius:28px;background:var(--mauve);color:var(--mauveInk);font-size:24px;font-weight:800;margin:6px 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 22px light-dark(rgba(154,107,133,.35),rgba(0,0,0,.3))}
+.pgTap:active{transform:scale(.98)}
+.pgTap.on{background:var(--bad);color:#fff}
+.pgTap small{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.pgHome{display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit}
+.pgHome .e{font-size:52px;line-height:1}
 </style>
 </head>
 <body>
@@ -217,6 +229,7 @@ nav a.on{background:light-dark(rgba(255,255,255,.65),rgba(255,255,255,.12));box-
 <div class="lbl">Ringkasan wang bulan ini <button class="btn s sm" id="eye">Tunjuk</button></div>
 <div class="grid2" id="sum"></div>
 <div class="grid3">
+<div class="card" id="pgHome" hidden></div>
 <div class="card"><h2><span class="ico c2"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg></span>Sasaran simpanan</h2><div id="goal"></div></div>
 <div class="card"><h2><span class="ico c3"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 6.2L20 12l-6.2 2.8L12 21l-1.8-6.2L4 12l6.2-2.8z"/></svg></span>Hari ini<span class="sp"></span><a class="link" href="#tugas">Semua</a></h2><div id="today"></div></div>
 <div class="card"><h2><span class="ico c4"><svg viewBox="0 0 24 24"><path d="M5 11h14v3a7 7 0 0 1-14 0z"/><path d="M9 4v3M15 4v3M12 3v4"/></svg></span>Menu hari ini<span class="sp"></span><a class="link" href="#dapur">Plan</a></h2><div id="menuToday"></div></div>
@@ -276,11 +289,22 @@ nav a.on{background:light-dark(rgba(255,255,255,.65),rgba(255,255,255,.12));box-
 
 <!-- STOK -->
 <section id="stok">
+<a class="back" href="#lagi">‹ Lagi</a>
 <div class="title">Stok rumah</div>
 <div class="chips" id="stF"></div>
 <button class="btn p" id="addStock" style="width:100%">+ Barang stok</button>
 <div class="card"><h2>Hampir habis<span class="sp"></span><button class="link" id="lowToShop">Semua ke senarai beli</button></h2><div id="stLow"></div></div>
 <div class="card"><h2>Semua stok</h2><div id="stAll"></div></div>
+</section>
+
+<!-- HAMIL -->
+<section id="hamil">
+<div class="title">Baby</div>
+<div class="chips" id="pgSeg"><button class="chip" data-v="w">Ringkasan</button><button class="chip" data-v="c">Checkup</button><button class="chip" data-v="k">Tendangan &amp; kontraksi</button><button class="chip" data-v="p">Persiapan</button></div>
+<div class="pgc" data-k="w" id="pgW"></div>
+<div class="pgc" data-k="c" id="pgC" hidden></div>
+<div class="pgc" data-k="k" id="pgK" hidden></div>
+<div class="pgc" data-k="p" id="pgP" hidden></div>
 </section>
 
 <!-- KENDERAAN -->
@@ -296,6 +320,7 @@ nav a.on{background:light-dark(rgba(255,255,255,.65),rgba(255,255,255,.12));box-
 <div class="title">Lagi</div>
 <div class="card"><label class="fl" for="q" style="margin-top:0">Cari dalam semua</label><input class="inp" id="q" type="search" placeholder="cth: beras, TNB, servis" autocomplete="off"><div id="qr"></div></div>
 <div class="more">
+<a href="#stok"><span class="ico c2"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg></span><span><b>Stok rumah</b><small id="mStok"></small></span></a>
 <a href="#kenderaan"><span class="ico c5"><svg viewBox="0 0 24 24"><path d="M5 16V11l2-5h10l2 5v5"/><rect x="3" y="11" width="18" height="6" rx="2"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg></span><span><b>Kenderaan</b><small id="mVeh"></small></span></a>
 <a href="#hutang"><span class="ico c1"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/></svg></span><span><b>Hutang</b><small id="mDebt"></small></span></a>
 <a href="#kalkulator"><span class="ico c3"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18h.01M12 18h.01M16 18h.01"/></svg></span><span><b>Kalkulator Bajet</b><small>Pecahan gaji, plan bajet, sasaran simpanan, kira hutang</small></span></a>
@@ -367,7 +392,7 @@ nav a.on{background:light-dark(rgba(255,255,255,.65),rgba(255,255,255,.12));box-
 <a href="#wang"><span class="ico c2"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3"/><circle cx="12" cy="12" r="2.5"/></svg></span>Wang</a>
 <a href="#tugas"><span class="ico c3"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 6.2L20 12l-6.2 2.8L12 21l-1.8-6.2L4 12l6.2-2.8z"/></svg></span>Tugas</a>
 <a href="#dapur"><span class="ico c4"><svg viewBox="0 0 24 24"><path d="M5 11h14v3a7 7 0 0 1-14 0z"/><path d="M9 4v3M15 4v3"/></svg></span>Dapur</a>
-<a href="#stok"><span class="ico c5"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg></span>Stok</a>
+<a href="#hamil"><span class="ico c5"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 5.5c0-1.8 1.6-2.8 3-2"/><path d="M9.6 12.4h.01M14.4 12.4h.01"/><path d="M10 16c1.2.9 2.8.9 4 0"/></svg></span>Baby</a>
 <a href="#lagi"><span class="ico c6"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg></span>Lagi</a>
 </nav>
 
@@ -412,7 +437,7 @@ const rm=n=>'RM '+Number(n||0).toLocaleString('en-MY',{minimumFractionDigits:2,m
 let lang=(()=>{try{return localStorage.getItem('rk_lang')}catch(e){}})()||'bm';
 const L=(bm,en)=>lang==='en'?en:bm;
 const EN={"Menyambung…":"Connecting…","Suami":"Husband","Isteri":"Wife","Tekan untuk tukar":"Tap to switch","Ringkasan wang bulan ini":"This month's money","Tunjuk":"Show","Sorok":"Hide","Sasaran simpanan":"Savings goal","Hari ini":"Today","Semua":"All","Menu hari ini":"Today's menu","Plan":"Plan","Perlu perhatian":"Needs attention","Wang":"Money","+ Pendapatan":"+ Income","+ Belanja":"+ Expense","+ Simpan":"+ Save","Belanja ikut kategori":"Spending by category","Bajet":"Budget","Tetapkan":"Set","Transaksi":"Transactions","Tugas & Kalendar":"Tasks & Calendar","Tugas":"Tasks","Kalendar":"Calendar","+ Tugas baru":"+ New task","Akan datang":"Upcoming","Selesai":"Done","+ Acara":"+ Event","+ Tugas":"+ Task","Acara akan datang":"Upcoming events","Dapur":"Kitchen","Meal plan":"Meal plan","Senarai beli":"Shopping list","7 hari ke depan":"Next 7 days","Tekan hari untuk ubah menu.":"Tap a day to change the menu.","+ Barang nak beli":"+ Item to buy","Belum beli":"To buy","Dah beli":"Bought","Kosongkan":"Clear","Stok rumah":"Home stock","+ Barang stok":"+ Stock item","Hampir habis":"Running low","Semua ke senarai beli":"All to shopping list","Semua stok":"All stock","Kenderaan":"Vehicles","Utama":"Home","Stok":"Stock","Kereta":"Cars","Padam":"Delete","Batal":"Cancel","Simpan":"Save","Pendapatan":"Income","Belanja":"Expenses","Simpan bulan ini":"Saved this month","Baki":"Balance","Belum ada sasaran. Tetapkan dalam tab Wang.":"No goal yet. Set one in the Money tab.","Belum ada belanja bulan ni.":"No spending this month yet.","Tiada transaksi untuk bulan ni. Tekan + Belanja untuk mula.":"No transactions this month. Tap + Expense to start.","Semua beres untuk hari ni.":"All done for today.","Tiada tugas akan datang.":"No upcoming tasks.","Belum ada yang selesai.":"Nothing done yet.","Tiada apa-apa hari ni.":"Nothing on this day.","Tiada acara. Tekan tarikh, kemudian + Acara.":"No events. Tap a date, then + Event.","Senarai kosong.":"List is empty.","Semua stok cukup.":"All stock is fine.","Belum ada stok. Tambah barang yang selalu guna: beras, minyak, sabun, ubat.":"No stock yet. Add things you use often: rice, oil, soap, medicine.","Belum ada kenderaan. Daftar kereta dan motor keluarga untuk dapat peringatan roadtax, insurans dan servis.":"No vehicles yet. Add the family cars and motorbikes to get roadtax, insurance and service reminders.","Ubah":"Edit","Odometer":"Odometer","Servis seterusnya":"Next service","Roadtax":"Roadtax","Insurans":"Insurance","Kemas km":"Update km","Rekod servis":"Log service","Dibelanja tahun ini":"Spent this year","Rekod servis, roadtax atau minyak akan masuk sini dan dalam Wang.":"Service, roadtax or fuel costs show here and in Money.","+ Belanja kenderaan":"+ Vehicle expense","+ Daftar kenderaan":"+ Add vehicle","Tiada tugas hari ni.":"No tasks today.","Sarapan":"Breakfast","Tengah hari":"Lunch","Makan malam":"Dinner","Stok hampir habis":"Stock running low","Semua okay. Tiada yang perlu dikejar.":"All good. Nothing to chase.","Setiap hari":"Every day","Tiada tarikh":"No date","Sepanjang hari":"All day","Esok":"Tomorrow","Simpan dalam phone ni":"Saved on this phone","Dikongsi · live":"Shared · live","Sambungan lambat…":"Slow connection…","Ralat sambungan":"Connection error","Bersama":"Together","Sekali":"Once","Belum set":"Not set","+ Senarai":"+ List",
-"Makanan":"Food","Barang dapur":"Groceries","Bil & utiliti":"Bills & utilities","Rumah":"Home","Anak & keluarga":"Kids & family","Kesihatan":"Health","Hutang & ansuran":"Debt & loans","Lain-lain":"Other","Gaji":"Salary","Sampingan":"Side income","Bonus":"Bonus","Simpanan":"Savings","Basah":"Fresh","Kebersihan":"Cleaning","Bilik air":"Bathroom","Dobi":"Laundry","Ubat":"Medicine","Motosikal":"Motorbike","Minyak":"Fuel","Tayar":"Tyres","Bateri":"Battery",
+"Makanan":"Food","Barang dapur":"Groceries","Bil & utiliti":"Bills & utilities","Rumah":"Home","Anak & keluarga":"Kids & family","Kesihatan":"Health","Baby & bersalin":"Baby & birth","Ringkasan":"Overview","Tendangan & kontraksi":"Kicks & contractions","Persiapan":"Preparation","Hutang & ansuran":"Debt & loans","Lain-lain":"Other","Gaji":"Salary","Sampingan":"Side income","Bonus":"Bonus","Simpanan":"Savings","Basah":"Fresh","Kebersihan":"Cleaning","Bilik air":"Bathroom","Dobi":"Laundry","Ubat":"Medicine","Motosikal":"Motorbike","Minyak":"Fuel","Tayar":"Tyres","Bateri":"Battery",
 "Ubah transaksi":"Edit transaction","Pendapatan baru":"New income","Simpanan baru":"New saving","Belanja baru":"New expense","Bajet bulanan":"Monthly budget","Ubah tugas":"Edit task","Tugas baru":"New task","Ubah acara":"Edit event","Acara baru":"New event","Ubah barang":"Edit item","Barang nak beli":"Item to buy","Ubah stok":"Edit stock","Barang stok":"Stock item","Ubah kenderaan":"Edit vehicle","Daftar kenderaan":"Add vehicle",
 "Amaun (RM)":"Amount (RM)","Kategori":"Category","Nota":"Note","Tarikh":"Date","Oleh":"By","Nama sasaran":"Goal name","Jumlah sasaran (RM)":"Goal amount (RM)","Untuk":"For","Ulang":"Repeat","Acara":"Event","Masa":"Time","Tempat":"Place","Barang":"Item","Kuantiti":"Quantity","Ada sekarang":"In stock now","Beli bila tinggal":"Buy when down to","Unit":"Unit","Lokasi":"Location","Nama panggilan":"Nickname","Jenis":"Type","Model":"Model","Tahun":"Year","No. plat":"Plate no.","Odometer (km)":"Odometer (km)","Servis setiap (km)":"Service every (km)","Servis seterusnya (km)":"Next service (km)","Roadtax tamat":"Roadtax expiry","Insurans tamat":"Insurance expiry","Km terkini":"Current km","Km masa servis":"Km at service","Kos (RM)":"Cost (RM)",
 "cth: Barang Mydin":"e.g. Groceries","cth: Gaji Disember":"e.g. December salary","cth: Tabung kecemasan":"e.g. Emergency fund","cth: Bayar bil TNB":"e.g. Pay electricity bill","cth: Kenduri Mak Long":"e.g. Family dinner","cth: Beras 10kg":"e.g. Rice 10kg","cth: Minyak masak":"e.g. Cooking oil","botol, paket, kg":"bottle, pack, kg","cth: Kereta Abang":"e.g. Family car","cth: Perodua Myvi":"e.g. Perodua Myvi",
@@ -428,7 +453,7 @@ const BL=i=>L(BULAN[i],BULAN_EN[i]),HL=i=>L(HARI[i],HARI_EN[i]);
 const BULAN=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
 const HARI=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
 const fmtD=s=>{const d=parse(s);return d.getDate()+' '+BL(d.getMonth()).slice(0,3)};
-const CATS=['Makanan','Barang dapur','Bil & utiliti','Kenderaan','Rumah','Anak & keluarga','Kesihatan','Hutang & ansuran','Zakat & sedekah','Lain-lain'];
+const CATS=['Makanan','Barang dapur','Bil & utiliti','Kenderaan','Rumah','Anak & keluarga','Kesihatan','Baby & bersalin','Hutang & ansuran','Zakat & sedekah','Lain-lain'];
 const INCATS=['Gaji','Sampingan','Bonus','Lain-lain'];
 const TIPS=['Semak tayar dan minyak kereta setiap bulan.','Simpan dulu, baru belanja.','Senarai beli sebelum ke kedai, jimat masa dan duit.','Bahagi tugas rumah, ringan sama dipikul.','Semak tarikh roadtax dan insurans awal.','Masak lebih, simpan untuk esok.'];
 const TIPS_EN=['Check tyres and engine oil every month.','Save first, then spend.','Make a list before shopping. Saves time and money.','Share the housework, lighter together.','Check roadtax and insurance dates early.','Cook extra, keep some for tomorrow.'];
@@ -436,7 +461,7 @@ const ICK='<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>';
 const LS=k=>{try{return localStorage.getItem('rk_'+k)}catch(e){return null}};
 const LSset=(k,v)=>{try{localStorage.setItem('rk_'+k,v)}catch(e){}};
 
-const COLS=['tx','veh','task','ev','meal','shop','stock','set','debt','pay','bill','fund'];
+const COLS=['tx','veh','task','ev','meal','shop','stock','set','debt','pay','bill','fund','appt','kick','ctr','bb'];
 const D={};COLS.forEach(c=>D[c]={});
 let db=null,mode='wait',who=LS('who')||'Sayang',hide=LS('hide')!=='0';
 let wm=new Date();wm.setDate(1);let cm=new Date();cm.setDate(1);let selDay=today();let curVeh=LS('veh')||'';let stF='Semua';
@@ -786,7 +811,7 @@ $('#bkRestore').onclick=()=>{let o;try{o=JSON.parse($('#bkTxt').value)}catch(e){
   if(Date.now()-bkArm>5000){bkArm=Date.now();toast(L('Tekan Pulihkan sekali lagi untuk sahkan. Data sama id akan ditimpa.','Tap Restore again to confirm. Items with the same id will be overwritten.'));return}
   bkArm=0;let n=0;COLS.forEach(c=>Object.values(d[c]||{}).forEach(x=>{if(x&&x.id){put(c,x,true);n++}}));$('#bkTxt').value='';toast(n+L(' rekod dipulihkan',' records restored'))};
 
-function renderLagi(){search();const v=list('veh');$('#mVeh').textContent=v.length?v.length+L(' kenderaan',' vehicles'):L('Roadtax, insurans, servis','Roadtax, insurance, service');
+function renderLagi(){search();{const n=list('stock').filter(low).length,a=list('stock').length;$('#mStok').textContent=n?n+L(' hampir habis',' running low'):a?a+L(' barang',' items'):L('Beras, minyak, sabun, ubat','Rice, oil, soap, medicine')}const v=list('veh');$('#mVeh').textContent=v.length?v.length+L(' kenderaan',' vehicles'):L('Roadtax, insurans, servis','Roadtax, insurance, service');
   const t=list('debt').filter(d=>d.kind==='loan').reduce((a,d)=>a+balOf(d),0);$('#mDebt').textContent=t?L('Baki pinjaman ','Loan balance ')+hm(t):L('Pinjaman, orang hutang, antara kita','Loans, money owed, between us')}
 
 /* ---------- calculators ---------- */
@@ -845,6 +870,148 @@ $('#hPick').onchange=()=>{const d=D.debt[$('#hPick').value];if(d){$('#hB').value
 {const v=LS('kseg');if(v){const b=document.querySelector('#kSeg [data-v="'+v+'"]');b&&b.click()}}
 initCalc();
 
+/* ---------- baby / hamil ---------- */
+// [minggu, BM, EN, emoji, panjang cm, berat g] — anggaran purata
+const SZ=[[4,'biji popi','a poppy seed','🌱',.1,0],[5,'biji bijan','a sesame seed','🌱',.2,0],[6,'kacang dal','a lentil','🫘',.6,0],[7,'blueberi','a blueberry','🫐',1.3,1],[8,'sebiji anggur','a grape','🍇',1.6,1],[9,'buah ceri','a cherry','🍒',2.3,2],[10,'strawberi','a strawberry','🍓',3.1,4],[11,'buah zaitun besar','a large olive','🫒',4.1,7],[12,'kiwi','a kiwi','🥝',5.4,14],[13,'lemon','a lemon','🍋',7.4,23],[14,'buah pic','a peach','🍑',8.7,43],[15,'epal','an apple','🍎',10.1,70],[16,'avokado','an avocado','🥑',11.6,100],[17,'bawang besar','an onion','🧅',13,140],[18,'keledek','a sweet potato','🍠',14.2,190],[19,'mangga','a mango','🥭',15.3,240],[20,'pisang','a banana','🍌',25.6,300],[21,'lobak merah','a carrot','🥕',26.7,360],[22,'timun','a cucumber','🥒',27.8,430],[23,'limau bali','a pomelo','🍊',28.9,500],[24,'jagung','a corn cob','🌽',30,600],[25,'brokoli','a broccoli','🥦',34.6,660],[26,'salad','a lettuce','🥬',35.6,760],[27,'kubis','a cabbage','🥬',36.6,875],[28,'terung','an eggplant','🍆',37.6,1000],[29,'labu kecil','a small pumpkin','🎃',38.6,1150],[30,'kelapa','a coconut','🥥',39.9,1300],[31,'nanas','a pineapple','🍍',41.1,1500],[32,'betik','a papaya','🍈',42.4,1700],[33,'tembikai susu','a cantaloupe','🍈',43.7,1900],[34,'labu','a pumpkin','🎃',45,2100],[35,'tembikai madu','a honeydew','🍈',46.2,2400],[36,'kubis besar','a big cabbage','🥬',47.4,2600],[37,'betik besar','a big papaya','🍈',48.6,2900],[38,'tembikai kecil','a small watermelon','🍉',49.8,3100],[39,'tembikai kecil','a small watermelon','🍉',50.7,3300],[40,'tembikai','a watermelon','🍉',51.2,3400],[41,'tembikai','a watermelon','🍉',51.5,3600],[42,'tembikai','a watermelon','🍉',51.7,3700]];
+const szOf=w=>SZ.find(x=>x[0]===Math.max(4,Math.min(42,w)));
+const cmTxt=v=>v<1?Math.round(v*10)+' mm':v+' cm';
+const gTxt=v=>v<1?'< 1 g':v>=1000?(v/1000).toFixed(v%1000?1:0).replace('.0','')+' kg':v+' g';
+const PG=()=>D.set.preg||null;
+function pgD(){const p=PG();if(!p||(!p.lmp&&!p.edd))return null;const edd=p.edd||addDays(p.lmp,280),lmp=addDays(edd,-280),d=-diff(lmp);return{p,lmp,edd,days:d,w:Math.floor(d/7),dd:((d%7)+7)%7,left:diff(edd)}}
+const triOf=w=>w<14?1:w<28?2:3;
+const fmtL=s=>{const d=parse(s);return d.getDate()+' '+BL(d.getMonth())+' '+d.getFullYear()};
+const wAt=(s,g)=>{const d=Math.round((parse(s)-parse(g.lmp))/864e5);return d<0?'':L('Minggu ','Week ')+Math.floor(d/7)};
+const aT=x=>({'Ujian darah':L('Ujian darah','Blood test'),'Vaksin':L('Vaksin','Vaccine')})[x]||tr(x||'Checkup');
+const mmss=ms=>{const t=Math.max(0,Math.round(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return(h?h+':'+pad(m):m)+':'+pad(s)};
+const hhmm=ts=>{const d=new Date(ts);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const BBC=[['ibu','Beg hospital ibu','Mum\'s hospital bag'],['baby','Beg hospital baby','Baby\'s hospital bag'],['brg','Barang baby','Baby gear'],['dok','Dokumen','Documents']];
+const bbcL=k=>{const c=BBC.find(x=>x[0]===k);return c?L(c[1],c[2]):''};
+const BB0={ibu:['Baju bersalin / kain batik','Tuala & barang mandi','Pad bersalin','Bra menyusu','Stokin & tudung sarung','Selipar','Pengecas telefon'],
+  baby:['Baju baby (3 pasang)','Lampin pakai buang','Bedung','Topi, sarung tangan & kaki','Selimut baby','Tisu basah'],
+  brg:['Car seat','Stroller','Katil baby','Botol susu','Pam susu','Tab mandi baby','Sabun & syampu baby'],
+  dok:['Buku rekod antenatal (buku pink)','IC suami & isteri','Sijil nikah','Kad / surat hospital']};
+let pgTab=LS('pgtab')||'w',pgW=null,bbF='all';
+const kAct=()=>{try{return JSON.parse(LS('kick')||'null')}catch(e){return null}};
+const cAct=()=>Number(LS('ctr'))||0;
+
+function pregForm(){const p=PG()||{};form(L('Tarikh kandungan','Pregnancy dates'),[
+  {k:'lmp',l:L('Hari pertama haid terakhir (LMP)','First day of last period (LMP)'),t:'date'},
+  {k:'edd',l:L('EDD dari doktor / scan (jika ada, ini diguna)','Due date from doctor / scan (used if set)'),t:'date'},
+  {k:'nick',l:L('Nama panggilan baby','Baby nickname'),ph:L('cth: Adik','e.g. Little one')},
+  {k:'hosp',l:L('Hospital bersalin','Delivery hospital'),ph:L('cth: HRPZ II','e.g. City hospital')},
+  {k:'budget',l:L('Bajet bersalin & baby (RM)','Birth & baby budget (RM)'),t:'number'}],p,
+  o=>{if(!o.lmp&&!o.edd){toast(L('Isi LMP atau EDD.','Enter LMP or due date.'));return}put('set',{...p,...o,id:'preg'})},p.id&&(()=>del('set','preg')))}
+function apptForm(a){form(a?L('Ubah temujanji','Edit appointment'):L('Temujanji baru','New appointment'),[
+  {k:'date',l:'Tarikh',t:'date',d:today(),req:1},{k:'time',l:'Masa',t:'time'},
+  {k:'type',l:'Jenis',t:'select',o:[['Checkup','Checkup'],['Scan','Scan'],['Ujian darah',aT('Ujian darah')],['Vaksin',aT('Vaksin')],['Lain-lain',tr('Lain-lain')]]},
+  {k:'place',l:'Tempat',ph:L('cth: KK Kubang Kerian','e.g. Health clinic')},
+  {k:'wt',l:L('Berat ibu (kg)','Mum\'s weight (kg)'),t:'number'},{k:'bp',l:L('Tekanan darah','Blood pressure'),ph:'120/80'},
+  {k:'note',l:'Nota',ph:L('cth: Doktor kata baby sihat','e.g. Doctor says all good')}],a,
+  o=>put('appt',{...(a||{}),...o,id:a?a.id:uid()}),a&&(()=>del('appt',a.id)))}
+function bbForm(b){form(b?tr('Ubah barang'):L('Barang persiapan','Preparation item'),[
+  {k:'name',l:'Barang',req:1,ph:L('cth: Lampin','e.g. Diapers')},{k:'cat',l:'Kategori',t:'select',o:BBC.map(c=>[c[0],L(c[1],c[2])]),d:bbF==='all'?'brg':bbF},
+  {k:'cost',l:L('Anggaran kos (RM)','Estimated cost (RM)'),t:'number'}],b,
+  o=>put('bb',{...(b||{}),...o,done:b?!!b.done:false,id:b?b.id:uid()}),b&&(()=>del('bb',b.id)))}
+function babyTx(){txForm('out');const c=$('#f_cat');if(c)c.value='Baby & bersalin'}
+
+function apptRow(a,g){const n=diff(a.date);
+  const meta=[fmtD(a.date)+(a.time?' '+a.time:''),g?wAt(a.date,g):'',a.wt?a.wt+' kg':'',a.bp?'BP '+a.bp:''].filter(Boolean).join(' · ');
+  return'<div class="row tap" data-ap="'+esc(a.id)+'"><div class="grow"><div class="t">'+esc(aT(a.type))+(a.place?' · '+esc(a.place):'')+'</div><div class="s">'+esc(meta)+'</div>'+(a.note?'<div class="s">'+esc(a.note)+'</div>':'')+'</div>'+(n>=0?'<span class="pill">'+(n===0?tr('Hari ini'):n+L(' hari',' d'))+'</span>':'')+'</div>'}
+const nextAppt=()=>list('appt').filter(a=>diff(a.date)>=0).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')))[0];
+
+function pgWeek(g){
+  const cw=Math.max(4,Math.min(42,pgW??g.w)),s=szOf(cw),cur=pgW==null,nick=g.p.nick||'Baby';
+  let h='<div class="card"><div class="month"><button class="rnd" data-pw="-1" aria-label="'+L('Minggu sebelum','Previous week')+'">‹</button><b>'+L('Minggu ','Week ')+cw+'</b><button class="rnd" data-pw="1" aria-label="'+L('Minggu seterusnya','Next week')+'">›</button></div>'+
+    '<div class="pgEmo">'+s[3]+'</div><div class="pgSz">'+(cur&&g.w<4?L('Masih awal sangat','Very early days'):(cur?esc(nick)+L(' sebesar ',' is the size of '):L('Sebesar ','The size of '))+'<b>'+L(s[1],s[2])+'</b>')+'</div>'+
+    '<div class="cmp"><div><span class="small">'+L('Panjang','Length')+'</span><b>± '+cmTxt(s[4])+'</b></div><div><span class="small">'+L('Berat','Weight')+'</span><b>± '+gTxt(s[5])+'</b></div></div>'+
+    (cur?'':'<div class="acts"><button class="btn sm" data-pw="0">'+L('Balik ke minggu ini','Back to this week')+'</button></div>')+'</div>';
+  const pct=Math.max(0,Math.min(100,g.days/280*100));
+  h+='<div class="card"><h2>'+esc(nick)+'<span class="sp"></span><button class="link" data-pg="set">'+L('Ubah','Edit')+'</button></h2>'+
+    '<div class="big">'+Math.max(0,g.w)+L(' minggu ',' wk ')+g.dd+L(' hari',' d')+'</div><div class="track"><i style="width:'+pct+'%"></i></div>'+
+    '<div class="kv"><span>Trimester</span><span>'+triOf(g.w)+'</span></div><div class="kv"><span>EDD</span><span>'+fmtL(g.edd)+'</span></div>'+
+    '<div class="kv"><span>'+(g.left>=0?L('Lagi','To go'):L('Lepas EDD','Past due date'))+'</span><span>'+Math.abs(g.left)+L(' hari',' days')+(g.left>=7?' ('+Math.floor(g.left/7)+L(' minggu',' weeks')+')':'')+'</span></div>'+
+    (g.p.hosp?'<div class="kv"><span>Hospital</span><span>'+esc(g.p.hosp)+'</span></div>':'')+'</div>';
+  const na=nextAppt();
+  h+='<div class="card"><h2>'+L('Temujanji seterusnya','Next appointment')+'</h2>'+(na?apptRow(na,g):'<div class="empty">'+L('Belum ada.','None yet.')+'</div>')+'<div class="acts"><button class="btn p sm" data-pg="appt">+ '+L('Temujanji','Appointment')+'</button></div></div>';
+  h+='<p class="small">'+L('Saiz ialah anggaran purata; setiap baby berbeza. Panjang diukur kepala ke punggung hingga minggu 19, kepala ke tumit selepas itu. Ikut nasihat doktor.','Sizes are rough averages; every baby is different. Length is crown to rump until week 19, crown to heel after. Follow your doctor\'s advice.')+'</p>';
+  return h}
+
+function pgCheck(g){
+  const all=list('appt'),up=all.filter(a=>diff(a.date)>=0).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))),past=all.filter(a=>diff(a.date)<0).sort((a,b)=>b.date.localeCompare(a.date));
+  const wts=all.filter(a=>Number(a.wt)>0).sort((a,b)=>a.date.localeCompare(b.date));
+  let h='<button class="btn p" style="width:100%" data-pg="appt">+ '+L('Temujanji / checkup','Appointment / checkup')+'</button>';
+  h+='<div class="card"><h2>'+L('Akan datang','Upcoming')+'</h2>'+(up.map(a=>apptRow(a,g)).join('')||'<div class="empty">'+L('Tiada temujanji.','No appointments.')+'</div>')+'</div>';
+  if(wts.length){const f=Number(wts[0].wt),l=Number(wts[wts.length-1].wt),d=l-f;
+    h+='<div class="card"><h2>'+L('Berat ibu','Mum\'s weight')+'</h2><div class="cmp"><div><span class="small">'+L('Mula','First')+' · '+fmtD(wts[0].date)+'</span><b>'+f+' kg</b></div><div><span class="small">'+L('Terkini','Latest')+' · '+fmtD(wts[wts.length-1].date)+'</span><b>'+l+' kg</b></div></div><div class="kv" style="margin-top:10px"><span>'+L('Perubahan','Change')+'</span><span>'+(d>0?'+':'')+d.toFixed(1)+' kg</span></div></div>'}
+  h+='<div class="card"><h2>'+L('Rekod checkup','Checkup records')+'</h2>'+(past.map(a=>apptRow(a,g)).join('')||'<div class="empty">'+L('Belum ada rekod. Lepas checkup, tekan temujanji untuk isi berat, BP dan nota.','No records yet. After a checkup, tap the appointment to add weight, BP and notes.')+'</div>')+'</div>';
+  return h}
+
+function pgKick(){
+  const k=kAct(),c=cAct();
+  let h='<div class="card"><h2>'+L('Kira tendangan','Kick counter')+'</h2>';
+  if(k)h+='<div class="pgCnt"><b>'+k.n+'</b><span id="kT">'+mmss(Date.now()-k.s)+'</span></div><button class="pgTap" data-kk="+">'+L('Baby gerak','Baby moved')+' +1</button><div class="acts"><button class="btn sm" data-kk="-">−1</button><button class="btn s" data-kk="x">Batal</button><button class="btn p" data-kk="ok">'+L('Siap & simpan','Done & save')+'</button></div>';
+  else h+='<p class="small" style="margin-top:0">'+L('Pilih masa baby selalu aktif. Kira setiap gerakan sampai 10.','Pick a time baby is usually active. Count each movement up to 10.')+'</p><button class="btn p" style="width:100%" data-kk="go">'+L('Mula kira','Start counting')+'</button>';
+  const ks=list('kick').sort((a,b)=>b.s-a.s).slice(0,7);
+  if(ks.length)h+='<div class="out">'+ks.map(x=>'<div class="row tap" data-kd="'+esc(x.id)+'"><div class="grow"><div class="t">'+x.n+L(' gerakan',' moves')+'</div><div class="s">'+fmtD(ymd(new Date(x.s)))+' '+hhmm(x.s)+(x.by?' · '+esc(x.by):'')+'</div></div><span class="amt">'+Math.max(1,Math.round((x.e-x.s)/60000))+L(' minit',' min')+'</span></div>').join('')+'</div>';
+  h+='<p class="small">'+L('Biasanya mula dari minggu 28. Kalau kurang 10 gerakan dalam 2 jam, atau baby kurang aktif dari biasa, terus hubungi doktor atau hospital.','Usually from week 28. If fewer than 10 movements in 2 hours, or baby is less active than usual, contact your doctor or hospital straight away.')+'</p></div>';
+  const cs=list('ctr').sort((a,b)=>a.s-b.s),hr=Date.now()-36e5,rec=cs.filter(x=>x.s>=hr);
+  const iv=[];for(let i=1;i<rec.length;i++)iv.push(rec[i].s-rec[i-1].s);
+  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+  h+='<div class="card"><h2>'+L('Timer kontraksi','Contraction timer')+'<span class="sp"></span>'+(cs.length?'<button class="link" data-cc="clr">'+L('Kosongkan','Clear')+'</button>':'')+'</h2>'+
+    '<button class="pgTap'+(c?' on':'')+'" data-cc="t">'+(c?L('Tamat kontraksi','Contraction ended')+'<small id="cT">'+mmss(Date.now()-c)+'</small>':L('Mula kontraksi','Contraction started'))+'</button>';
+  if(rec.length)h+='<div class="cmp"><div><span class="small">'+L('Purata lama (1 jam)','Avg length (1 hr)')+'</span><b>'+mmss(avg(rec.map(x=>x.e-x.s)))+'</b></div><div><span class="small">'+L('Purata jarak','Avg interval')+'</span><b>'+(iv.length?mmss(avg(iv)):'—')+'</b></div></div>';
+  const last=cs.slice(-12).reverse();
+  if(last.length)h+='<div class="out">'+last.map((x,i)=>{const pv=last[i+1];return'<div class="row"><div class="grow"><div class="t">'+hhmm(x.s)+'</div><div class="s">'+fmtD(ymd(new Date(x.s)))+'</div></div><div style="text-align:end"><div class="amt">'+mmss(x.e-x.s)+'</div><div class="s">'+(pv?L('jarak ','every ')+mmss(x.s-pv.s):'')+'</div></div></div>'}).join('')+'</div>';
+  h+='<p class="small">'+L('Tekan Mula bila sakit bermula, Tamat bila reda. Panduan biasa: kontraksi setiap 5 minit, setiap satu 1 minit, berterusan 1 jam, atau air ketuban pecah atau ada darah: terus ke hospital. Ikut nasihat doktor kau.','Tap Start when it begins, End when it eases. Common guide: every 5 minutes, lasting 1 minute each, for 1 hour, or waters break or bleeding: go to hospital. Follow your doctor\'s advice.')+'</p></div>';
+  return h}
+
+function pgPrep(g){
+  const sp=list('tx').filter(t=>t.type==='out'&&t.cat==='Baby & bersalin'&&String(t.date)>=g.lmp).reduce((a,t)=>a+(Number(t.amt)||0),0),b=Number(g.p.budget)||0;
+  const items=list('bb'),est=items.reduce((a,x)=>a+(Number(x.cost)||0),0),dn=items.filter(x=>x.done).length;
+  let h='<div class="card"><h2>'+L('Bajet bersalin & baby','Birth & baby budget')+'<span class="sp"></span><button class="link" data-pg="set">'+(b?L('Ubah','Edit'):L('Tetapkan','Set'))+'</button></h2>'+
+    (b?'<div class="kv"><span>'+tr('Bajet')+'</span><span>'+hm(b)+'</span></div>':'')+'<div class="kv"><span>'+L('Dah belanja','Spent')+'</span><span>'+hm(sp)+'</span></div>'+
+    (b?'<div class="track"><i style="width:'+Math.min(100,sp/b*100)+'%;'+(sp>b?'background:var(--bad)':'')+'"></i></div><div class="kv"><span>'+L('Baki','Left')+'</span><span class="'+(sp>b?'bad':'ok')+'">'+hm(b-sp)+'</span></div>':'')+
+    (est?'<div class="kv"><span>'+L('Anggaran kos senarai','Checklist estimate')+'</span><span>'+hm(est)+'</span></div>':'')+
+    '<div class="acts"><button class="btn sm p" data-pg="tx">+ '+L('Belanja baby','Baby expense')+'</button></div><p class="small" style="margin:6px 0 0">'+L('Belanja kategori "Baby & bersalin" dalam Wang dikira di sini.','Spending in the "Baby & birth" category in Money is counted here.')+'</p></div>';
+  h+='<div class="chips" id="bbF">'+[['all',L('Semua','All')],...BBC.map(c=>[c[0],L(c[1],c[2])])].map(c=>'<button class="chip '+(c[0]===bbF?'on':'')+'" data-bf="'+c[0]+'">'+c[1]+'</button>').join('')+'</div>';
+  const sh=items.filter(x=>bbF==='all'||x.cat===bbF).sort((a,b)=>(a.done-b.done)||(a.at||0)-(b.at||0));
+  h+='<div class="card"><h2>'+L('Senarai persiapan','Checklist')+'<span class="sp"></span>'+(items.length?'<span class="pill">'+dn+' / '+items.length+'</span>':'')+'</h2>'+
+    (sh.map(x=>'<div class="row '+(x.done?'done':'')+'"><button class="chk '+(x.done?'on':'')+'" data-bk="'+esc(x.id)+'" aria-label="'+L('Tanda siap','Mark done')+'">'+(x.done?ICK:'')+'</button><div class="grow tap" data-be="'+esc(x.id)+'" style="cursor:pointer"><div class="t">'+esc(x.name)+'</div><div class="s">'+esc(bbcL(x.cat))+'</div></div>'+(Number(x.cost)?'<span class="amt">'+hm(x.cost)+'</span>':'')+'</div>').join('')||'<div class="empty">'+L('Belum ada barang.','No items yet.')+'</div>')+
+    '<div class="acts"><button class="btn sm p" data-pg="bb">+ '+tr('Barang')+'</button>'+(items.length?'':'<button class="btn sm" data-pg="seed">'+L('Isi senarai asas','Add starter list')+'</button>')+'</div></div>';
+  return h}
+
+function renderHamil(){
+  const g=pgD();$('#pgSeg').hidden=!g;
+  document.querySelectorAll('#pgSeg .chip').forEach(b=>b.classList.toggle('on',b.dataset.v===pgTab));
+  document.querySelectorAll('#hamil .pgc').forEach(c=>c.hidden=g?c.dataset.k!==pgTab:c.dataset.k!=='w');
+  if(!g){$('#pgW').innerHTML='<div class="card" style="text-align:center"><div class="pgEmo">🤰</div><h2 style="justify-content:center">'+L('Tracker kandungan','Pregnancy tracker')+'</h2><p class="small">'+L('Masukkan tarikh hari pertama haid terakhir (LMP), atau EDD dari doktor. App akan kira minggu, saiz baby dan hari lagi.','Enter the first day of the last period (LMP), or the due date from the doctor. The app works out the week, baby size and days to go.')+'</p><button class="btn p" style="width:100%" data-pg="set">'+L('Mula','Start')+'</button></div>';return}
+  if(pgTab==='w')$('#pgW').innerHTML=pgWeek(g);
+  else if(pgTab==='c')$('#pgC').innerHTML=pgCheck(g);
+  else if(pgTab==='k')$('#pgK').innerHTML=pgKick();
+  else $('#pgP').innerHTML=pgPrep(g);
+}
+$('#hamil').addEventListener('click',e=>{
+  const t=e.target.closest('[data-v],[data-pw],[data-pg],[data-ap],[data-kk],[data-kd],[data-cc],[data-bk],[data-be],[data-bf]');if(!t)return;const ds=t.dataset;
+  if(ds.v){pgTab=ds.v;LSset('pgtab',pgTab);pgW=null;render();return}
+  if(ds.pw!=null){const g=pgD();if(!g)return;pgW=ds.pw==='0'?null:Math.max(4,Math.min(42,(pgW??Math.max(4,Math.min(42,g.w)))+Number(ds.pw)));render();return}
+  if(ds.pg){({set:pregForm,appt:()=>apptForm(),tx:babyTx,bb:()=>bbForm(),seed:()=>{Object.entries(BB0).forEach(([c,a])=>a.forEach(n=>put('bb',{id:uid(),name:n,cat:c,cost:'',done:false})));toast(L('Senarai asas ditambah','Starter list added'))}})[ds.pg]();return}
+  if(ds.ap){const a=D.appt[ds.ap];if(a)apptForm(a);return}
+  if(ds.bf){bbF=ds.bf;render();return}
+  if(ds.bk){const x=D.bb[ds.bk];if(x)put('bb',{...x,done:!x.done});return}
+  if(ds.be){const x=D.bb[ds.be];if(x)bbForm(x);return}
+  if(ds.kd){const x=D.kick[ds.kd];if(x&&confirm(L('Padam rekod ni?','Delete this record?')))del('kick',x.id);return}
+  if(ds.kk){const k=kAct();
+    if(ds.kk==='go'){LSset('kick',JSON.stringify({s:Date.now(),n:0}))}
+    else if(k&&ds.kk==='+'){k.n++;LSset('kick',JSON.stringify(k));if(k.n===10)toast(L('10 gerakan dalam ','10 moves in ')+Math.max(1,Math.round((Date.now()-k.s)/60000))+L(' minit',' min'))}
+    else if(k&&ds.kk==='-'){k.n=Math.max(0,k.n-1);LSset('kick',JSON.stringify(k))}
+    else if(ds.kk==='x'){LSset('kick','')}
+    else if(k&&ds.kk==='ok'){LSset('kick','');if(k.n)put('kick',{id:uid(),s:k.s,e:Date.now(),n:k.n})}
+    render();return}
+  if(ds.cc==='t'){const c=cAct();if(c){LSset('ctr','');put('ctr',{id:uid(),s:c,e:Date.now()})}else{LSset('ctr',String(Date.now()));render()}return}
+  if(ds.cc==='clr'){if(confirm(L('Padam semua rekod kontraksi?','Delete all contraction records?')))list('ctr').forEach(x=>del('ctr',x.id,false));return}
+});
+setInterval(()=>{if(view()!=='hamil'||pgTab!=='k')return;const k=kAct(),c=cAct(),a=$('#kT'),b=$('#cT');if(k&&a)a.textContent=mmss(Date.now()-k.s);if(c&&b)b.textContent=mmss(Date.now()-c)},1000);
+
 /* ---------- home ---------- */
 function renderHome(){
   document.querySelectorAll('#who button').forEach(b=>{const on=b.dataset.w===who;b.classList.toggle('on',on);b.querySelector('small').textContent=on?(who==='Abang'?'Suami':'Isteri'):'Tekan untuk tukar'});
@@ -856,7 +1023,9 @@ function renderHome(){
   const ev=list('ev').filter(e=>onDay(e,td));
   $('#today').innerHTML=ev.map(e=>'<div class="row tap" data-ev="'+esc(e.id)+'"><span class="ico c4">•</span><div class="grow"><div class="t">'+esc(e.title)+'</div><div class="s">'+esc(e.time||'Hari ini')+'</div></div></div>').join('')+tt.map(taskRow).join('')||'<div class="empty">Tiada tugas hari ni.</div>';
   const m=D.meal[td]||{};$('#menuToday').innerHTML=MEALS.map(x=>'<div class="kv"><span>'+x[1]+'</span><span>'+(m[x[0]]?esc(m[x[0]]):'—')+'</span></div>').join('');
+  {const g=pgD(),el=$('#pgHome');el.hidden=!(g&&g.left>-60);if(!el.hidden){const s=szOf(g.w);el.innerHTML='<a class="pgHome" href="#hamil"><span class="e">'+s[3]+'</span><span class="grow"><b style="font-size:19px;display:block">'+esc(g.p.nick||'Baby')+' · '+L('Minggu ','Week ')+Math.max(0,g.w)+'</b><span class="small">'+(g.w<4?L('Masih awal','Early days'):L('Sebesar ','Size of ')+L(s[1],s[2]))+' · '+(g.left>=0?g.left+L(' hari lagi',' days to go'):L('Lepas EDD','Past due date'))+'</span></span></a>'}}
   const al=[];
+  list('appt').forEach(a=>{const n=diff(a.date);if(n>=0&&n<=3)al.push([L('Temujanji ','Appointment ')+aT(a.type),n===0?tr('Hari ini')+(a.time?' '+a.time:''):n+L(' hari lagi',' days left'),'#hamil'])});
   list('veh').forEach(v=>{[['tax','Roadtax'],['ins','Insurans']].forEach(([k,l])=>{if(v[k]&&diff(v[k])<=30)al.push([tr(l)+' '+v.name,dueTxt(v[k]),'#kenderaan'])});if(v.next&&v.next-v.odo<=500)al.push([L('Servis ','Service ')+v.name,'<span class="warn">'+Math.max(0,v.next-v.odo).toLocaleString()+L(' km lagi',' km to go')+'</span>','#kenderaan'])});
   const lw=list('stock').filter(low).length;if(lw)al.push(['Stok hampir habis','<span class="warn">'+lw+L(' barang',' items')+'</span>','#stok']);
   const sh=list('shop').filter(s=>!s.done).length;if(sh)al.push(['Senarai beli',sh+L(' barang',' items'),'#dapur']);
@@ -869,12 +1038,12 @@ function renderHome(){
 $('#who').onclick=e=>{const b=e.target.closest('[data-w]');if(b){who=b.dataset.w;LSset('who',who);render()}};
 
 /* ---------- routing & render ---------- */
-const VIEWS=['utama','wang','tugas','dapur','stok','kenderaan','lagi','hutang','kalkulator'];
+const VIEWS=['utama','wang','tugas','dapur','hamil','stok','kenderaan','lagi','hutang','kalkulator'];
 function view(){const h=location.hash.slice(1);return VIEWS.includes(h)?h:'utama'}
 function render(){const v=view();
   VIEWS.forEach(x=>$('#'+x).classList.toggle('on',x===v));
-  const nv=['kenderaan','hutang','kalkulator'].includes(v)?'lagi':v;document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+nv));
-  ({utama:renderHome,wang:renderWang,tugas:renderTugas,dapur:renderDapur,stok:renderStok,kenderaan:renderVeh,lagi:renderLagi,hutang:renderHutang,kalkulator:renderCalc})[v]();
+  const nv=['kenderaan','hutang','kalkulator','stok'].includes(v)?'lagi':v;document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+nv));
+  ({utama:renderHome,wang:renderWang,tugas:renderTugas,dapur:renderDapur,hamil:renderHamil,stok:renderStok,kenderaan:renderVeh,lagi:renderLagi,hutang:renderHutang,kalkulator:renderCalc})[v]();
   document.documentElement.lang=lang==='en'?'en':'ms';document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
   i18n(document.body);
 }
