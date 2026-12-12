@@ -215,12 +215,12 @@ nav a.on{background:light-dark(rgba(255,255,255,.65),rgba(255,255,255,.12));box-
 #fabM.on{display:flex}
 #fabM button{border:1px solid var(--glassEdge);border-radius:999px;padding:10px 20px;min-height:48px;font-weight:800;font-size:16px;color:var(--ink);background:light-dark(rgba(255,255,255,.9),rgba(52,40,60,.94));-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 8px 24px light-dark(rgba(90,50,80,.18),rgba(0,0,0,.45))}
 #fab[hidden]{display:none}
+.back[hidden],.more a[hidden]{display:none}
 </style>
 </head>
 <body>
 <header><div class="bar">
 <h1><span class="ico c1"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 15c1.5 1.3 4.5 1.3 6 0"/></svg></span><span class="tt">Rumah Kita<small id="sync">Menyambung…</small></span></h1>
-<div class="lang" id="lang" role="group" aria-label="Bahasa"><button data-l="bm">BM</button><button data-l="en">EN</button></div>
 </div></header>
 
 <main>
@@ -323,12 +323,9 @@ nav a.on{background:light-dark(rgba(255,255,255,.65),rgba(255,255,255,.12));box-
 <section id="lagi">
 <div class="title">Lagi</div>
 <div class="card"><label class="fl" for="q" style="margin-top:0">Cari dalam semua</label><input class="inp" id="q" type="search" placeholder="cth: beras, TNB, servis" autocomplete="off"><div id="qr"></div></div>
-<div class="more">
-<a href="#stok"><span class="ico c2"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg></span><span><b>Stok rumah</b><small id="mStok"></small></span></a>
-<a href="#kenderaan"><span class="ico c5"><svg viewBox="0 0 24 24"><path d="M5 16V11l2-5h10l2 5v5"/><rect x="3" y="11" width="18" height="6" rx="2"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg></span><span><b>Kenderaan</b><small id="mVeh"></small></span></a>
-<a href="#hutang"><span class="ico c1"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/></svg></span><span><b>Hutang</b><small id="mDebt"></small></span></a>
-<a href="#kalkulator"><span class="ico c3"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18h.01M12 18h.01M16 18h.01"/></svg></span><span><b>Kalkulator Bajet</b><small>Pecahan gaji, plan bajet, sasaran simpanan, kira hutang</small></span></a>
-</div>
+<div class="more" id="more"></div>
+<div class="card"><h2>Bahasa<span class="sp"></span><div class="lang" id="lang" role="group" aria-label="Bahasa"><button data-l="bm">BM</button><button data-l="en">EN</button></div></h2></div>
+<div class="card"><h2>Tab bawah<span class="sp"></span><button class="link" id="tabEdit">Ubah</button></h2><div class="small" id="tabNow"></div></div>
 <div class="card"><h2>Akaun</h2><div class="kv"><span>Log masuk sebagai</span><span id="acct">—</span></div><div class="acts"><button class="btn s" id="signOut">Log keluar</button></div></div>
 <div class="card"><h2>Backup data</h2><p class="small" style="margin:0">Salin semua data sebagai teks dan simpan di WhatsApp atau Notes. Untuk pulihkan, tampal teks backup dan tekan Pulihkan.</p>
 <div class="acts"><button class="btn p" id="bkCopy">Salin backup</button></div>
@@ -390,14 +387,7 @@ nav a.on{background:light-dark(rgba(255,255,255,.65),rgba(255,255,255,.12));box-
 </section>
 </main>
 
-<nav id="nav">
-<a href="#utama"><span class="ico c1"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg></span>Utama</a>
-<a href="#wang"><span class="ico c2"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3"/><circle cx="12" cy="12" r="2.5"/></svg></span>Wang</a>
-<a href="#tugas"><span class="ico c3"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 6.2L20 12l-6.2 2.8L12 21l-1.8-6.2L4 12l6.2-2.8z"/></svg></span>Tugas</a>
-<a href="#dapur"><span class="ico c4"><svg viewBox="0 0 24 24"><path d="M5 11h14v3a7 7 0 0 1-14 0z"/><path d="M9 4v3M15 4v3"/></svg></span>Dapur</a>
-<a href="#hamil"><span class="ico c5"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 5.5c0-1.8 1.6-2.8 3-2"/><path d="M9.6 12.4h.01M14.4 12.4h.01"/><path d="M10 16c1.2.9 2.8.9 4 0"/></svg></span>Baby</a>
-<a href="#lagi"><span class="ico c6"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg></span>Lagi</a>
-</nav>
+<nav id="nav"></nav>
 
 <div id="gate"><form id="gForm" novalidate>
 <img src="icons/icon-192.png" alt="">
@@ -443,7 +433,7 @@ const rm=n=>'RM '+Number(n||0).toLocaleString('en-MY',{minimumFractionDigits:2,m
 let lang=(()=>{try{return localStorage.getItem('rk_lang')}catch(e){}})()||'bm';
 const L=(bm,en)=>lang==='en'?en:bm;
 const EN={"Menyambung…":"Connecting…","Suami":"Husband","Isteri":"Wife","Tekan untuk tukar":"Tap to switch","Ringkasan wang bulan ini":"This month's money","Tunjuk":"Show","Sorok":"Hide","Sasaran simpanan":"Savings goal","Hari ini":"Today","Semua":"All","Menu hari ini":"Today's menu","Plan":"Plan","Perlu perhatian":"Needs attention","Wang":"Money","+ Pendapatan":"+ Income","+ Belanja":"+ Expense","+ Simpan":"+ Save","Belanja ikut kategori":"Spending by category","Bajet":"Budget","Tetapkan":"Set","Transaksi":"Transactions","Tugas & Kalendar":"Tasks & Calendar","Tugas":"Tasks","Kalendar":"Calendar","+ Tugas baru":"+ New task","Akan datang":"Upcoming","Selesai":"Done","+ Acara":"+ Event","+ Tugas":"+ Task","Acara akan datang":"Upcoming events","Dapur":"Kitchen","Meal plan":"Meal plan","Senarai beli":"Shopping list","7 hari ke depan":"Next 7 days","Tekan hari untuk ubah menu.":"Tap a day to change the menu.","+ Barang nak beli":"+ Item to buy","Belum beli":"To buy","Dah beli":"Bought","Kosongkan":"Clear","Stok rumah":"Home stock","+ Barang stok":"+ Stock item","Hampir habis":"Running low","Semua ke senarai beli":"All to shopping list","Semua stok":"All stock","Kenderaan":"Vehicles","Utama":"Home","Stok":"Stock","Kereta":"Cars","Padam":"Delete","Batal":"Cancel","Simpan":"Save","Pendapatan":"Income","Belanja":"Expenses","Simpan bulan ini":"Saved this month","Baki":"Balance","Belum ada sasaran. Tetapkan dalam tab Wang.":"No goal yet. Set one in the Money tab.","Belum ada belanja bulan ni.":"No spending this month yet.","Tiada transaksi untuk bulan ni. Tekan + untuk mula.":"No transactions this month. Tap + to start.","Semua beres untuk hari ni.":"All done for today.","Tiada tugas akan datang.":"No upcoming tasks.","Belum ada yang selesai.":"Nothing done yet.","Tiada apa-apa hari ni.":"Nothing on this day.","Tiada acara. Tekan tarikh, kemudian + Acara.":"No events. Tap a date, then + Event.","Senarai kosong.":"List is empty.","Semua stok cukup.":"All stock is fine.","Belum ada stok. Tambah barang yang selalu guna: beras, minyak, sabun, ubat.":"No stock yet. Add things you use often: rice, oil, soap, medicine.","Belum ada kenderaan. Daftar kereta dan motor keluarga untuk dapat peringatan roadtax, insurans dan servis.":"No vehicles yet. Add the family cars and motorbikes to get roadtax, insurance and service reminders.","Ubah":"Edit","Odometer":"Odometer","Servis seterusnya":"Next service","Roadtax":"Roadtax","Insurans":"Insurance","Kemas km":"Update km","Rekod servis":"Log service","Dibelanja tahun ini":"Spent this year","Rekod servis, roadtax atau minyak akan masuk sini dan dalam Wang.":"Service, roadtax or fuel costs show here and in Money.","+ Belanja kenderaan":"+ Vehicle expense","+ Daftar kenderaan":"+ Add vehicle","Tiada tugas hari ni.":"No tasks today.","Sarapan":"Breakfast","Tengah hari":"Lunch","Makan malam":"Dinner","Stok hampir habis":"Stock running low","Semua okay. Tiada yang perlu dikejar.":"All good. Nothing to chase.","Setiap hari":"Every day","Tiada tarikh":"No date","Sepanjang hari":"All day","Esok":"Tomorrow","Simpan dalam phone ni":"Saved on this phone","Dikongsi · live":"Shared · live","Sambungan lambat…":"Slow connection…","Ralat sambungan":"Connection error","Bersama":"Together","Sekali":"Once","Belum set":"Not set","+ Senarai":"+ List",
-"Makanan":"Food","Barang dapur":"Groceries","Bil & utiliti":"Bills & utilities","Rumah":"Home","Anak & keluarga":"Kids & family","Kesihatan":"Health","Baby & bersalin":"Baby & birth","Ringkas":"Overview","Tendang":"Kicks","Persiapan":"Prep","Checkup":"Checkup","Hutang & ansuran":"Debt & loans","Lain-lain":"Other","Gaji":"Salary","Sampingan":"Side income","Bonus":"Bonus","Simpanan":"Savings","Basah":"Fresh","Kebersihan":"Cleaning","Bilik air":"Bathroom","Dobi":"Laundry","Ubat":"Medicine","Motosikal":"Motorbike","Minyak":"Fuel","Tayar":"Tyres","Bateri":"Battery",
+"Makanan":"Food","Barang dapur":"Groceries","Bil & utiliti":"Bills & utilities","Rumah":"Home","Anak & keluarga":"Kids & family","Kesihatan":"Health","Hutang":"Debts","Kira":"Calc","Tab bawah":"Bottom tabs","Pendapatan, belanja, bil, tabung":"Income, spending, bills, funds","Tugas rumah dan acara":"Chores and events","Meal plan dan senarai beli":"Meal plan and shopping list","Tracker kandungan":"Pregnancy tracker","Pecahan gaji, plan bajet, sasaran simpanan, kira hutang":"Salary split, budget plan, savings goal, debt payoff","Baby & bersalin":"Baby & birth","Ringkas":"Overview","Tendang":"Kicks","Persiapan":"Prep","Checkup":"Checkup","Hutang & ansuran":"Debt & loans","Lain-lain":"Other","Gaji":"Salary","Sampingan":"Side income","Bonus":"Bonus","Simpanan":"Savings","Basah":"Fresh","Kebersihan":"Cleaning","Bilik air":"Bathroom","Dobi":"Laundry","Ubat":"Medicine","Motosikal":"Motorbike","Minyak":"Fuel","Tayar":"Tyres","Bateri":"Battery",
 "Ubah transaksi":"Edit transaction","Pendapatan baru":"New income","Simpanan baru":"New saving","Belanja baru":"New expense","Bajet bulanan":"Monthly budget","Ubah tugas":"Edit task","Tugas baru":"New task","Ubah acara":"Edit event","Acara baru":"New event","Ubah barang":"Edit item","Barang nak beli":"Item to buy","Ubah stok":"Edit stock","Barang stok":"Stock item","Ubah kenderaan":"Edit vehicle","Daftar kenderaan":"Add vehicle",
 "Amaun (RM)":"Amount (RM)","Kategori":"Category","Nota":"Note","Tarikh":"Date","Oleh":"By","Nama sasaran":"Goal name","Jumlah sasaran (RM)":"Goal amount (RM)","Untuk":"For","Ulang":"Repeat","Acara":"Event","Masa":"Time","Tempat":"Place","Barang":"Item","Kuantiti":"Quantity","Ada sekarang":"In stock now","Beli bila tinggal":"Buy when down to","Unit":"Unit","Lokasi":"Location","Nama panggilan":"Nickname","Jenis":"Type","Model":"Model","Tahun":"Year","No. plat":"Plate no.","Odometer (km)":"Odometer (km)","Servis setiap (km)":"Service every (km)","Servis seterusnya (km)":"Next service (km)","Roadtax tamat":"Roadtax expiry","Insurans tamat":"Insurance expiry","Km terkini":"Current km","Km masa servis":"Km at service","Kos (RM)":"Cost (RM)",
 "cth: Barang Mydin":"e.g. Groceries","cth: Gaji Disember":"e.g. December salary","cth: Tabung kecemasan":"e.g. Emergency fund","cth: Bayar bil TNB":"e.g. Pay electricity bill","cth: Kenduri Mak Long":"e.g. Family dinner","cth: Beras 10kg":"e.g. Rice 10kg","cth: Minyak masak":"e.g. Cooking oil","botol, paket, kg":"bottle, pack, kg","cth: Kereta Abang":"e.g. Family car","cth: Perodua Myvi":"e.g. Perodua Myvi",
@@ -1055,12 +1045,41 @@ $('#fab').onclick=()=>{if($('#fabM').classList.contains('on')){fabClose();return
 $('#fabM').onclick=e=>{const b=e.target.closest('[data-fa]');if(!b)return;fabClose();FA[b.dataset.fa][1]()};
 $('#fabBg').onclick=fabClose;addEventListener('hashchange',fabClose);
 
+/* ---------- tabs ---------- */
+const IC={utama:['c1','<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>'],
+ wang:['c2','<rect x="3" y="6" width="18" height="12" rx="3"/><circle cx="12" cy="12" r="2.5"/>'],
+ tugas:['c3','<path d="M12 3l1.8 6.2L20 12l-6.2 2.8L12 21l-1.8-6.2L4 12l6.2-2.8z"/>'],
+ dapur:['c4','<path d="M5 11h14v3a7 7 0 0 1-14 0z"/><path d="M9 4v3M15 4v3"/>'],
+ hamil:['c5','<circle cx="12" cy="13" r="7.5"/><path d="M12 5.5c0-1.8 1.6-2.8 3-2"/><path d="M9.6 12.4h.01M14.4 12.4h.01"/><path d="M10 16c1.2.9 2.8.9 4 0"/>'],
+ stok:['c2','<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>'],
+ kenderaan:['c5','<path d="M5 16V11l2-5h10l2 5v5"/><rect x="3" y="11" width="18" height="6" rx="2"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/>'],
+ hutang:['c1','<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/>'],
+ kalkulator:['c3','<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18h.01M12 18h.01M16 18h.01"/>'],
+ lagi:['c6','<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>']};
+// id: [label tab, tajuk tile, subtajuk (teks atau #id)]
+const TB={wang:['Wang','Wang','Pendapatan, belanja, bil, tabung'],tugas:['Tugas','Tugas & Kalendar','Tugas rumah dan acara'],dapur:['Dapur','Dapur','Meal plan dan senarai beli'],hamil:['Baby','Baby','Tracker kandungan'],
+ stok:['Stok','Stok rumah','#mStok'],kenderaan:['Kereta','Kenderaan','#mVeh'],hutang:['Hutang','Hutang','#mDebt'],kalkulator:['Kira','Kalkulator Bajet','Pecahan gaji, plan bajet, sasaran simpanan, kira hutang']};
+const TDEF=['wang','tugas','dapur','hamil'];
+const tabs=()=>{const t=S().tabs;return Array.isArray(t)&&t.length===4&&t.every(x=>TB[x])?t:TDEF};
+const icoH=(id,big)=>'<span class="ico '+IC[id][0]+'"><svg viewBox="0 0 24 24">'+IC[id][1]+'</svg></span>';
+$('#more').innerHTML=Object.keys(TB).map(id=>'<a href="#'+id+'" data-t="'+id+'">'+icoH(id)+'<span><b>'+TB[id][1]+'</b><small'+(TB[id][2][0]==='#'?' id="'+TB[id][2].slice(1)+'">':'>'+TB[id][2])+'</small></span></a>').join('');
+let navSig='';
+function renderNav(){const t=tabs(),sig=t.join();
+  if(sig!==navSig){navSig=sig;$('#nav').innerHTML=['utama',...t,'lagi'].map(id=>'<a href="#'+id+'">'+icoH(id)+(id==='utama'?'Utama':id==='lagi'?'Lagi':TB[id][0])+'</a>').join('')}
+  document.querySelectorAll('#more [data-t]').forEach(a=>a.hidden=t.includes(a.dataset.t));
+  document.querySelectorAll('section .back').forEach(a=>a.hidden=t.includes(a.closest('section').id));
+  $('#tabNow').textContent=t.map(x=>tr(TB[x][0])).join(' · ')}
+function tabForm(){const t=tabs(),o=Object.keys(TB).map(id=>[id,tr(TB[id][1])]);
+  form(L('Tab bawah','Bottom tabs'),[1,2,3,4].map(i=>({k:'s'+i,l:L('Tab ','Tab ')+i,t:'select',o})),{s1:t[0],s2:t[1],s3:t[2],s4:t[3]},
+    v=>{const n=[v.s1,v.s2,v.s3,v.s4];if(new Set(n).size<4){toast(L('Setiap tab mesti lain-lain.','Each tab must be different.'));return}put('set',{...S(),tabs:n,id:'main'});toast(L('Tab bawah dikemas kini untuk kedua-dua phone','Bottom tabs updated on both phones'))})}
+$('#tabEdit').onclick=tabForm;
+
 /* ---------- routing & render ---------- */
 const VIEWS=['utama','wang','tugas','dapur','hamil','stok','kenderaan','lagi','hutang','kalkulator'];
 function view(){const h=location.hash.slice(1);return VIEWS.includes(h)?h:'utama'}
 function render(){const v=view();
   VIEWS.forEach(x=>$('#'+x).classList.toggle('on',x===v));$('#fab').hidden=v==='kalkulator';
-  const nv=['kenderaan','hutang','kalkulator','stok'].includes(v)?'lagi':v;document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+nv));
+  renderNav();const nv=v==='utama'||tabs().includes(v)?v:'lagi';document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+nv));
   ({utama:renderHome,wang:renderWang,tugas:renderTugas,dapur:renderDapur,hamil:renderHamil,stok:renderStok,kenderaan:renderVeh,lagi:renderLagi,hutang:renderHutang,kalkulator:renderCalc})[v]();
   document.documentElement.lang=lang==='en'?'en':'ms';document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
   i18n(document.body);
