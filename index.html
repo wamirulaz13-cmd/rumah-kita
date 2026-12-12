@@ -872,13 +872,21 @@ const wAt=(s,g)=>{const d=Math.round((parse(s)-parse(g.lmp))/864e5);return d<0?'
 const aT=x=>({'Ujian darah':L('Ujian darah','Blood test'),'Vaksin':L('Vaksin','Vaccine')})[x]||tr(x||'Checkup');
 const mmss=ms=>{const t=Math.max(0,Math.round(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return(h?h+':'+pad(m):m)+':'+pad(s)};
 const hhmm=ts=>{const d=new Date(ts);return pad(d.getHours())+':'+pad(d.getMinutes())};
-const BBC=[['ibu','Beg hospital ibu','Mum\'s hospital bag'],['baby','Beg hospital baby','Baby\'s hospital bag'],['brg','Barang baby','Baby gear'],['dok','Dokumen','Documents']];
+const BBC=[['pakaian','Pakaian baby','Baby clothes'],['care','Baby care','Baby care'],['susu','Penyusuan','Feeding'],['mommy','Penjagaan mommy','Mum care'],['penting','Penting','Essentials'],['lain','Keperluan lain','Other needs'],['dok','Dokumen','Documents']];
+const BBM={ibu:'mommy',baby:'pakaian',brg:'lain'};const bbCat=x=>BBM[x.cat]||x.cat;
 const bbcL=k=>{const c=BBC.find(x=>x[0]===k);return c?L(c[1],c[2]):''};
-const BB0={ibu:['Baju bersalin / kain batik','Tuala & barang mandi','Pad bersalin','Bra menyusu','Stokin & tudung sarung','Selipar','Pengecas telefon'],
-  baby:['Baju baby (3 pasang)','Lampin pakai buang','Bedung','Topi, sarung tangan & kaki','Selimut baby','Tisu basah'],
-  brg:['Car seat','Stroller','Katil baby','Botol susu','Pam susu','Tab mandi baby','Sabun & syampu baby'],
-  dok:['Buku rekod antenatal (buku pink)','IC suami & isteri','Sijil nikah','Kad / surat hospital']};
-let pgTab=LS('pgtab')||'w',pgW=null,bbF='all';
+// senarai newborn (dari checklist PDF): [nama, kuantiti]
+const BB0={pakaian:[['Baju siang',10],['Baju malam',10],['Barut',5],['Swaddle',2],['Topi',5],['Mitten & booties',5],['Tuala mandi',2],['Kain lap',3]],
+  care:[['Sabun mandi',3],['Shampoo',1],['Body lotion',1],['Face cream',1],['Nappy cream',2],['Bedak',1],['Grooming baby set',1],['Tungku baby',1],['Baby oil',1],['Minyak telon',4],['Baby herbal cream',1],['Cotton buds',2],['Tub mandi',1],['Wet tissue',10],['Tisu kering',4],['Pampers',2],['Lampin',10],['Plastik lampin',20],['Sabun basuh baju',2],['Bakul sampah',1],['Bakul baju kotor',1],['Plastik sampah',2]],
+  susu:[['Botol susu',3],['Sabun botol susu',1],['Berus botol susu',2],['Sterilizer',1],['Thermos',1],['Breast pump',1],['Milk collector bag',30],['Colostrum collector',1],['Cooler bag',1],['Susu tepung (back up)',1],['Beg susu / bekas bakul',1],['Milk warmer',1],['Nursing bra',5],['Nursing cover',1],['Nipple cream',1],['Oral cleaner',2],['Nursing pillow',1]],
+  mommy:[['Bengkung',1],['Stokin',3],['Selipar',1],['Kain batik',5],['Tuala mandi',1],['Tudung sarung',1],['Maternity pads',1],['Tungku',1],['Set pantang',1],['Minyak panas',2],['Cucian caesar',1],['Set bertangas',1],['Ubat sembelit',1],['Potty chair',1],['Toiletries',1]],
+  penting:[['Thermometer',1],['Nasal aspirator',1],['Sterimar',1],['Insect repellent',1]],
+  lain:[['Ampaian baju baby',1],['Changing mat',1],['Trolley barang baby',1],['Diaper bag',1],['Katil baby',1],['Almari baju baby',1],['Selimut baby',1],['Kelambu baby',1],['Tilam baby',1],['Beg hospital',1],['Plastik hospital',1],['Bouncer',1],['Buaian baby',1],['Set pengurusan uri',1],['Stroller',1],['Hair shaver',1],['Car seat',1],['Baby carrier',1]],
+  dok:[['Buku rekod antenatal (buku pink)',1],['IC suami & isteri',1],['Sijil nikah',1],['Kad / surat hospital',1]]};
+function bbSeed(){const have=new Set(list('bb').map(x=>bbCat(x)+'|'+x.name.trim().toLowerCase()));let n=0;
+  Object.entries(BB0).forEach(([c,a])=>a.forEach(([nm,q],i)=>{if(have.has(c+'|'+nm.toLowerCase()))return;n++;put('bb',{id:uid(),name:nm,qty:q,cat:c,cost:'',real:'',note:'',done:false,ord:i})}));
+  put('set',{...S(),bbSeed:1,id:'main'});toast(n?n+L(' barang ditambah',' items added'):L('Semua dah ada','All already added'))}
+let pgTab=LS('pgtab')||'w',pgW=null;const bbOpen=new Set();let bbLast='';
 const kAct=()=>{try{return JSON.parse(LS('kick')||'null')}catch(e){return null}};
 const cAct=()=>Number(LS('ctr'))||0;
 
@@ -896,9 +904,9 @@ function apptForm(a){form(a?L('Ubah temujanji','Edit appointment'):L('Temujanji 
   {k:'wt',l:L('Berat ibu (kg)','Mum\'s weight (kg)'),t:'number'},{k:'bp',l:L('Tekanan darah','Blood pressure'),ph:'120/80'},
   {k:'note',l:'Nota',ph:L('cth: Doktor kata baby sihat','e.g. Doctor says all good')}],a,
   o=>put('appt',{...(a||{}),...o,id:a?a.id:uid()}),a&&(()=>del('appt',a.id)))}
-function bbForm(b){form(b?tr('Ubah barang'):L('Barang persiapan','Preparation item'),[
-  {k:'name',l:'Barang',req:1,ph:L('cth: Lampin','e.g. Diapers')},{k:'cat',l:'Kategori',t:'select',o:BBC.map(c=>[c[0],L(c[1],c[2])]),d:bbF==='all'?'brg':bbF},
-  {k:'cost',l:L('Anggaran kos (RM)','Estimated cost (RM)'),t:'number'}],b,
+function bbForm(b,cat){form(b?tr('Ubah barang'):L('Barang persiapan','Preparation item'),[
+  {k:'name',l:'Barang',req:1,ph:L('cth: Lampin','e.g. Diapers')},{k:'cat',l:'Kategori',t:'select',o:BBC.map(c=>[c[0],L(c[1],c[2])]),d:cat||'lain'},
+  {k:'qty',l:'Kuantiti',t:'number',d:1},{k:'cost',l:L('Anggaran harga (RM)','Estimated price (RM)'),t:'number'},{k:'real',l:L('Harga sebenar (RM)','Actual price (RM)'),t:'number'},{k:'note',l:'Catatan',ph:L('cth: Beli di Shopee','e.g. Bought online')}],b?{...b,cat:bbCat(b)}:null,
   o=>put('bb',{...(b||{}),...o,done:b?!!b.done:false,id:b?b.id:uid()}),b&&(()=>del('bb',b.id)))}
 function babyTx(){txForm('out');const c=$('#f_cat');if(c)c.value='Baby & bersalin'}
 
@@ -955,19 +963,24 @@ function pgKick(){
 
 function pgPrep(g){
   const sp=list('tx').filter(t=>t.type==='out'&&t.cat==='Baby & bersalin'&&String(t.date)>=g.lmp).reduce((a,t)=>a+(Number(t.amt)||0),0),b=Number(g.p.budget)||0;
-  const items=list('bb'),est=items.reduce((a,x)=>a+(Number(x.cost)||0),0),dn=items.filter(x=>x.done).length;
+  const items=list('bb'),sum=(a,k)=>a.reduce((x,i)=>x+(Number(i[k])||0),0);
   let h='<div class="card"><h2>'+L('Bajet bersalin & baby','Birth & baby budget')+'<span class="sp"></span><button class="link" data-pg="set">'+(b?L('Ubah','Edit'):L('Tetapkan','Set'))+'</button></h2>'+
     (b?'<div class="kv"><span>'+tr('Bajet')+'</span><span>'+hm(b)+'</span></div>':'')+'<div class="kv"><span>'+L('Dah belanja','Spent')+'</span><span>'+hm(sp)+'</span></div>'+
     (b?'<div class="track"><i style="width:'+Math.min(100,sp/b*100)+'%;'+(sp>b?'background:var(--bad)':'')+'"></i></div><div class="kv"><span>'+L('Baki','Left')+'</span><span class="'+(sp>b?'bad':'ok')+'">'+hm(b-sp)+'</span></div>':'')+
-    (est?'<div class="kv"><span>'+L('Anggaran kos senarai','Checklist estimate')+'</span><span>'+hm(est)+'</span></div>':'')+
     '<p class="small" style="margin:10px 0 0">'+L('Belanja kategori "Baby & bersalin" dalam Wang dikira di sini.','Spending in the "Baby & birth" category in Money is counted here.')+'</p></div>';
-  h+='<div class="chips" id="bbF">'+[['all',L('Semua','All')],...BBC.map(c=>[c[0],L(c[1],c[2])])].map(c=>'<button class="chip '+(c[0]===bbF?'on':'')+'" data-bf="'+c[0]+'">'+c[1]+'</button>').join('')+'</div>';
-  const sh=items.filter(x=>bbF==='all'||x.cat===bbF).sort((a,b)=>(a.done-b.done)||(a.at||0)-(b.at||0));
-  h+='<div class="card"><h2>'+L('Senarai persiapan','Checklist')+'<span class="sp"></span>'+(items.length?'<span class="pill">'+dn+' / '+items.length+'</span>':'')+'</h2>'+
-    (sh.map(x=>'<div class="row '+(x.done?'done':'')+'"><button class="chk '+(x.done?'on':'')+'" data-bk="'+esc(x.id)+'" aria-label="'+L('Tanda siap','Mark done')+'">'+(x.done?ICK:'')+'</button><div class="grow tap" data-be="'+esc(x.id)+'" style="cursor:pointer"><div class="t">'+esc(x.name)+'</div><div class="s">'+esc(bbcL(x.cat))+'</div></div>'+(Number(x.cost)?'<span class="amt">'+hm(x.cost)+'</span>':'')+'</div>').join('')||'<div class="empty">'+L('Belum ada barang.','No items yet.')+'</div>')+
-    (items.length?'':'<div class="acts"><button class="btn sm p" data-pg="seed">'+L('Isi senarai asas','Add starter list')+'</button></div>')+'</div>';
+  if(!items.length)return h+'<div class="card" style="text-align:center"><h2 style="justify-content:center">'+L('Checklist newborn','Newborn checklist')+'</h2><p class="small">'+L('7 kategori, lebih 80 barang dengan kuantiti. Isi anggaran dan harga sebenar bila beli.','7 categories, 80+ items with quantities. Add estimated and actual prices as you buy.')+'</p><button class="btn p" style="width:100%" data-pg="seed">'+L('Isi senarai newborn','Add newborn list')+'</button></div>';
+  const by={};items.forEach(x=>{(by[bbCat(x)]=by[bbCat(x)]||[]).push(x)});
+  const cats=BBC.filter(c=>by[c[0]]);
+  h+='<div class="card"><h2>'+L('Jumlah keseluruhan','Overall total')+'<span class="sp"></span><span class="pill">'+items.filter(x=>x.done).length+' / '+items.length+'</span></h2>'+
+    '<div class="kv small" style="font-weight:800"><span></span><span>'+L('Anggaran','Estimate')+' · '+L('Sebenar','Actual')+'</span></div>'+
+    cats.map(c=>'<div class="kv"><span>'+L(c[1],c[2])+'</span><span>'+hm(sum(by[c[0]],'cost'))+' · '+hm(sum(by[c[0]],'real'))+'</span></div>').join('')+
+    '<div class="kv out"><span><b>'+L('Jumlah','Total')+'</b></span><span>'+hm(sum(items,'cost'))+' · '+hm(sum(items,'real'))+'</span></div></div>';
+  h+=cats.map(c=>{const a=by[c[0]].sort((x,y)=>(x.done-y.done)||((x.ord??999)-(y.ord??999))||(x.at||0)-(y.at||0)),op=bbOpen.has(c[0]),dn=a.filter(x=>x.done).length;
+    return'<div class="card"><h2 class="tap" data-bf="'+c[0]+'" style="cursor:pointer">'+L(c[1],c[2])+'<span class="sp"></span><span class="pill">'+dn+' / '+a.length+'</span><span aria-hidden="true" style="color:var(--mute)">'+(op?'▾':'▸')+'</span></h2>'+
+    (op?a.map(x=>'<div class="row '+(x.done?'done':'')+'"><button class="chk '+(x.done?'on':'')+'" data-bk="'+esc(x.id)+'" aria-label="'+L('Tanda siap','Mark done')+'">'+(x.done?ICK:'')+'</button><div class="grow tap" data-be="'+esc(x.id)+'" style="cursor:pointer"><div class="t">'+esc(x.name)+(Number(x.qty)>1?' × '+esc(x.qty):'')+'</div>'+
+      ((Number(x.cost)||Number(x.real)||x.note)?'<div class="s">'+[Number(x.cost)?L('Anggaran ','Est. ')+hm(x.cost):'',Number(x.real)?L('Sebenar ','Actual ')+hm(x.real):'',esc(x.note||'')].filter(Boolean).join(' · ')+'</div>':'')+'</div></div>').join(''):'')+'</div>'}).join('');
+  if(!S().bbSeed)h+='<div class="acts"><button class="btn sm" data-pg="seed">'+L('Tambah senarai newborn','Add newborn list')+'</button></div>';
   return h}
-
 function renderHamil(){
   const g=pgD();$('#pgSeg').hidden=!g;
   document.querySelectorAll('#pgSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===pgTab));
@@ -979,12 +992,13 @@ function renderHamil(){
   else $('#pgP').innerHTML=pgPrep(g);
 }
 $('#hamil').addEventListener('click',e=>{
-  const t=e.target.closest('[data-v],[data-pw],[data-pg],[data-ap],[data-kk],[data-kd],[data-cc],[data-bk],[data-be],[data-bf]');if(!t)return;const ds=t.dataset;
+  const t=e.target.closest('[data-v],[data-pw],[data-pg],[data-ap],[data-kk],[data-kd],[data-cc],[data-bk],[data-be],[data-bf],[data-bn]');if(!t)return;const ds=t.dataset;
   if(ds.v){pgTab=ds.v;LSset('pgtab',pgTab);pgW=null;render();return}
   if(ds.pw!=null){const g=pgD();if(!g)return;pgW=ds.pw==='0'?null:Math.max(4,Math.min(42,(pgW??Math.max(4,Math.min(42,g.w)))+Number(ds.pw)));render();return}
-  if(ds.pg){({set:pregForm,appt:()=>apptForm(),tx:babyTx,bb:()=>bbForm(),seed:()=>{Object.entries(BB0).forEach(([c,a])=>a.forEach(n=>put('bb',{id:uid(),name:n,cat:c,cost:'',done:false})));toast(L('Senarai asas ditambah','Starter list added'))}})[ds.pg]();return}
+  if(ds.pg){({set:pregForm,appt:()=>apptForm(),tx:babyTx,bb:()=>bbForm(),seed:bbSeed})[ds.pg]();return}
   if(ds.ap){const a=D.appt[ds.ap];if(a)apptForm(a);return}
-  if(ds.bf){bbF=ds.bf;render();return}
+  if(ds.bf){bbOpen.has(ds.bf)?bbOpen.delete(ds.bf):(bbOpen.add(ds.bf),bbLast=ds.bf);render();return}
+  if(ds.bn){bbForm(null,ds.bn);return}
   if(ds.bk){const x=D.bb[ds.bk];if(x)put('bb',{...x,done:!x.done});return}
   if(ds.be){const x=D.bb[ds.be];if(x)bbForm(x);return}
   if(ds.kd){const x=D.kick[ds.kd];if(x&&confirm(L('Padam rekod ni?','Delete this record?')))del('kick',x.id);return}
@@ -1032,7 +1046,7 @@ function fabActs(){const v=view(),cal=!$('#cView').hidden,g=pgD();
     wang:[...money,[L('Bil','Bill'),()=>billForm()],[L('Tabung','Fund'),()=>fundForm()]],
     tugas:[[tr('Tugas'),()=>taskForm(null,cal?selDay:undefined)],[tr('Acara'),()=>evForm(null,cal?selDay:undefined)]],
     dapur:[[tr('Barang nak beli'),()=>shopForm()]],
-    hamil:g?[[L('Temujanji','Appointment'),()=>apptForm()],[L('Belanja baby','Baby expense'),babyTx],[L('Barang persiapan','Prep item'),()=>bbForm()]]:[[L('Mula tracker','Start tracker'),pregForm]],
+    hamil:g?[[L('Temujanji','Appointment'),()=>apptForm()],[L('Belanja baby','Baby expense'),babyTx],[L('Barang persiapan','Prep item'),()=>bbForm(null,bbOpen.has(bbLast)?bbLast:undefined)]]:[[L('Mula tracker','Start tracker'),pregForm]],
     stok:[[tr('Barang stok'),()=>stockForm()]],
     kenderaan:[[L('Belanja','Expense'),()=>txForm('out')],[tr('Daftar kenderaan'),()=>vehForm()]],
     hutang:[[{loan:L('Pinjaman','Loan'),lent:L('Orang hutang','Money owed'),us:L('Antara kita','Between us')}[hK]||L('Tambah','Add'),()=>debtForm(hK)]],
