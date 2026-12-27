@@ -908,6 +908,66 @@ function bbForm(b,cat){form(b?tr('Ubah barang'):L('Barang persiapan','Preparatio
   {k:'name',l:'Barang',req:1,ph:L('cth: Lampin','e.g. Diapers')},{k:'cat',l:'Kategori',t:'select',o:BBC.map(c=>[c[0],L(c[1],c[2])]),d:cat||'lain'},
   {k:'qty',l:'Kuantiti',t:'number',d:1},{k:'cost',l:L('Anggaran harga (RM)','Estimated price (RM)'),t:'number'},{k:'real',l:L('Harga sebenar (RM)','Actual price (RM)'),t:'number'},{k:'note',l:'Catatan',ph:L('cth: Beli di Shopee','e.g. Bought online')}],b?{...b,cat:bbCat(b)}:null,
   o=>put('bb',{...(b||{}),...o,done:b?!!b.done:false,id:b?b.id:uid()}),b&&(()=>del('bb',b.id)))}
+// ---- import persiapan: gabung sahaja. Medan yang dah diisi tak diusik, tiada apa dipadam.
+const PRI=[null,['Wajib','Must have'],['Perlu','Needed'],['Boleh tunggu','Can wait'],['Skip dulu','Skip for now']];
+const priL=x=>PRI[x.pri]?L(...PRI[x.pri]):'';
+const nmK=s=>String(s||'').trim().toLowerCase();
+const blank=v=>v===''||v==null;
+function prepParse(t){let o;try{o=JSON.parse(t)}catch(e){return null}
+  return o&&o.app==='rumah-kita'&&o.kind==='persiapan'&&Array.isArray(o.bb)?o:null}
+// cur = salinan data terkini; pulang senarai rekod untuk ditulis dan ringkasan
+function prepPlan(o,cur){
+  const w=[],sum={add:0,upd:0,keep:0,gone:0,appt:0,task:0,preg:[]},all=c=>Object.values(cur[c]||{}),main=cur.set.main||{id:'main'},p=cur.set.preg||{};
+  const np={...p,id:'preg'},src=o.preg||{};
+  if(src.edd){if(!p.edd&&!p.lmp){np.edd=src.edd;sum.preg.push('EDD '+fmtL(src.edd))}
+    else{const e=p.edd||addDays(p.lmp,280);if(e!==src.edd)sum.preg.push(L('EDD dalam app dikekalkan: ','Due date in the app kept: ')+fmtL(e))}}
+  if(src.budget&&blank(p.budget)){np.budget=src.budget;sum.preg.push(tr('Bajet')+' '+rm(src.budget))}
+  if(/^https:\/\//.test(o.link||''))np.link=o.link;
+  w.push(['set',np]);
+  (o.appt||[]).forEach(a=>{if(cur.appt[a.id]||all('appt').some(x=>x.date===a.date&&x.type===a.type))return;w.push(['appt',{...a}]);sum.appt++});
+  (o.task||[]).forEach(t=>{if(cur.task[t.id]||all('task').some(x=>nmK(x.title)===nmK(t.title)))return;w.push(['task',{rep:'Sekali',...t}]);sum.task++});
+  const have={};all('bb').forEach(x=>{have[bbCat(x)+'|'+nmK(x.name)]=x});
+  o.bb.forEach((i,n)=>{const x=have[i.cat+'|'+nmK(i.name)],unit=Number(i.unit)||0,rnd=v=>Math.round(v*100)/100;
+    if(!x){if(main.bbSeed&&i.q0){sum.gone++;return}
+      w.push(['bb',{id:'prep-'+i.cat+'-'+nmK(i.name).replace(/[^a-z0-9]+/g,'-'),name:i.name,cat:i.cat,qty:i.qty||1,cost:i.pri<4?rnd(unit*i.qty):0,real:'',note:i.note||'',pri:i.pri,done:false,ord:n}]);sum.add++;return}
+    const y={...x};
+    if(!x.pri)y.pri=i.pri;
+    if(!x.done&&blank(x.cost)&&blank(x.real)){if(i.qty&&Number(x.qty)===i.q0)y.qty=i.qty;y.cost=i.pri<4?rnd(unit*(Number(y.qty)||1)):0}
+    if(blank(x.note)&&i.note)y.note=i.note;
+    if(JSON.stringify(y)===JSON.stringify(x)){sum.keep++;return}
+    w.push(['bb',y]);sum.upd++});
+  w.push(['set',{...main,bbSeed:1,prep:o.at||today()}]);
+  return{w,sum}}
+async function prepCur(){const cur={};
+  // baca terus dari server supaya data phone yang satu lagi tak ditimpa
+  for(const c of ['set','bb','appt','task']){cur[c]={};if(mode==='db')(await db.collection(c).get({source:'server'})).forEach(d=>{const x=d.data();if(x&&x.id)cur[c][x.id]=x});else cur[c]={...D[c]}}
+  return cur}
+async function prepWrite(w){
+  if(mode==='db'){const b=db.batch();w.forEach(([c,x,rmv])=>rmv?b.delete(db.doc(c+'/'+x.id)):b.set(db.doc(c+'/'+x.id),x));await b.commit()}
+  else{w.forEach(([c,x,rmv])=>{if(rmv)delete D[c][x.id];else D[c][x.id]=x});saveLocal();render()}}
+function prepForm(){if(window.RK_PREP){prepShow(JSON.stringify(window.RK_PREP));return}
+  const f=$('#sheetForm');
+  f.innerHTML='<h3>'+L('Masukkan data persiapan','Import preparation data')+'</h3><p class="small">'+L('Pilih fail persiapan-baby.json, atau tampal isinya. Kau akan nampak ringkasan sebelum apa-apa disimpan.','Choose persiapan-baby.json, or paste its contents. You will see a summary before anything is saved.')+'</p>'+
+    '<label for="ppF">'+L('Fail','File')+'</label><input id="ppF" type="file" accept=".json,application/json,text/plain"><label for="ppT">'+L('Atau tampal teks','Or paste the text')+'</label><textarea class="inp" id="ppT"></textarea>'+
+    '<div class="acts"><button type="button" class="btn s" id="fX">Batal</button><button class="btn p">'+L('Semak','Check')+'</button></div>';
+  $('#sheet').classList.add('on');i18n(f);$('#fX').onclick=close;
+  $('#ppF').onchange=async e=>{const x=e.target.files[0];if(x)prepShow(await x.text())};
+  f.onsubmit=e=>{e.preventDefault();prepShow($('#ppT').value)}}
+async function prepShow(t){const o=prepParse(t);if(!o){toast(L('Fail ni bukan data persiapan.','That is not preparation data.'));return}
+  if(mode==='wait'){toast('Tunggu sekejap, sedang sambung…');return}
+  let pl;try{pl=prepPlan(o,await prepCur())}catch(e){toast(L('Perlu internet untuk import. Cuba lagi.','Import needs internet. Try again.'));return}
+  const s=pl.sum,f=$('#sheetForm'),row=(a,b)=>'<div class="kv"><span>'+a+'</span><span>'+b+'</span></div>';
+  f.innerHTML='<h3>'+L('Semak dulu','Check first')+'</h3>'+s.preg.map(x=>'<div class="kv"><span>'+esc(x)+'</span></div>').join('')+
+    row(L('Temujanji baru','New appointments'),s.appt)+row(L('Tugas baru','New tasks'),s.task)+row(L('Barang baru','New items'),s.add)+row(L('Barang ditambah harga & nota','Items given price & notes'),s.upd)+
+    (s.keep?row(L('Barang tak berubah','Items unchanged'),s.keep):'')+(s.gone?row(L('Barang yang kau dah buang, tak ditambah semula','Items you removed, not added back'),s.gone):'')+
+    '<p class="small">'+L('Tiada apa dipadam. Harga, nota dan tick yang kau dah isi kekal.','Nothing is deleted. Prices, notes and ticks you already entered stay.')+'</p>'+
+    '<div class="acts"><button type="button" class="btn s" id="fX">Batal</button><button class="btn p">'+L('Masukkan','Import')+'</button></div>';
+  $('#sheet').classList.add('on');i18n(f);$('#fX').onclick=close;let busy=false;
+  f.onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;
+    try{const cur=await prepCur(),w=prepPlan(o,cur).w.map(([c,x])=>{const old=cur[c][x.id];return[c,{...x,by:x.by||who,at:old&&old.at||Date.now()}]});
+      await prepWrite(w);close();render();
+      toast(L('Data persiapan dah masuk','Preparation data imported'),()=>prepWrite(w.map(([c,x])=>cur[c][x.id]?[c,cur[c][x.id]]:[c,x,1])).catch(()=>toast('Gagal simpan. Cuba lagi.')))}
+    catch(err){busy=false;toast(L('Perlu internet untuk import. Cuba lagi.','Import needs internet. Try again.'))}}}
 function babyTx(){txForm('out');const c=$('#f_cat');if(c)c.value='Baby & bersalin'}
 
 function apptRow(a,g){const n=diff(a.date);
@@ -968,6 +1028,8 @@ function pgPrep(g){
     (b?'<div class="kv"><span>'+tr('Bajet')+'</span><span>'+hm(b)+'</span></div>':'')+'<div class="kv"><span>'+L('Dah belanja','Spent')+'</span><span>'+hm(sp)+'</span></div>'+
     (b?'<div class="track"><i style="width:'+Math.min(100,sp/b*100)+'%;'+(sp>b?'background:var(--bad)':'')+'"></i></div><div class="kv"><span>'+L('Baki','Left')+'</span><span class="'+(sp>b?'bad':'ok')+'">'+hm(b-sp)+'</span></div>':'')+
     '<p class="small" style="margin:10px 0 0">'+L('Belanja kategori "Baby & bersalin" dalam Wang dikira di sini.','Spending in the "Baby & birth" category in Money is counted here.')+'</p></div>';
+  if(g.p.link)h+='<div class="card"><h2>'+L('Sheet perbandingan harga','Price comparison sheet')+'<span class="sp"></span><a class="link" target="_blank" rel="noopener" href="'+esc(g.p.link)+'">'+L('Buka','Open')+'</a></h2></div>';
+  if(!S().prep)h+='<div class="acts"><button class="btn" data-pg="prep">'+L('Masukkan data persiapan','Import preparation data')+'</button></div>';
   if(!items.length)return h+'<div class="card" style="text-align:center"><h2 style="justify-content:center">'+L('Checklist newborn','Newborn checklist')+'</h2><p class="small">'+L('7 kategori, lebih 80 barang dengan kuantiti. Isi anggaran dan harga sebenar bila beli.','7 categories, 80+ items with quantities. Add estimated and actual prices as you buy.')+'</p><button class="btn p" style="width:100%" data-pg="seed">'+L('Isi senarai newborn','Add newborn list')+'</button></div>';
   const by={};items.forEach(x=>{(by[bbCat(x)]=by[bbCat(x)]||[]).push(x)});
   const cats=BBC.filter(c=>by[c[0]]);
@@ -975,17 +1037,17 @@ function pgPrep(g){
     '<div class="kv small" style="font-weight:800"><span></span><span>'+L('Anggaran','Estimate')+' · '+L('Sebenar','Actual')+'</span></div>'+
     cats.map(c=>'<div class="kv"><span>'+L(c[1],c[2])+'</span><span>'+hm(sum(by[c[0]],'cost'))+' · '+hm(sum(by[c[0]],'real'))+'</span></div>').join('')+
     '<div class="kv out"><span><b>'+L('Jumlah','Total')+'</b></span><span>'+hm(sum(items,'cost'))+' · '+hm(sum(items,'real'))+'</span></div></div>';
-  h+=cats.map(c=>{const a=by[c[0]].sort((x,y)=>(x.done-y.done)||((x.ord??999)-(y.ord??999))||(x.at||0)-(y.at||0)),op=bbOpen.has(c[0]),dn=a.filter(x=>x.done).length;
+  h+=cats.map(c=>{const a=by[c[0]].sort((x,y)=>(x.done-y.done)||((x.pri||9)-(y.pri||9))||((x.ord??999)-(y.ord??999))||(x.at||0)-(y.at||0)),op=bbOpen.has(c[0]),dn=a.filter(x=>x.done).length;
     return'<div class="card"><h2 class="tap" data-bf="'+c[0]+'" style="cursor:pointer">'+L(c[1],c[2])+'<span class="sp"></span><span class="pill">'+dn+' / '+a.length+'</span><span aria-hidden="true" style="color:var(--mute)">'+(op?'▾':'▸')+'</span></h2>'+
     (op?a.map(x=>'<div class="row '+(x.done?'done':'')+'"><button class="chk '+(x.done?'on':'')+'" data-bk="'+esc(x.id)+'" aria-label="'+L('Tanda siap','Mark done')+'">'+(x.done?ICK:'')+'</button><div class="grow tap" data-be="'+esc(x.id)+'" style="cursor:pointer"><div class="t">'+esc(x.name)+(Number(x.qty)>1?' × '+esc(x.qty):'')+'</div>'+
-      ((Number(x.cost)||Number(x.real)||x.note)?'<div class="s">'+[Number(x.cost)?L('Anggaran ','Est. ')+hm(x.cost):'',Number(x.real)?L('Sebenar ','Actual ')+hm(x.real):'',esc(x.note||'')].filter(Boolean).join(' · ')+'</div>':'')+'</div></div>').join(''):'')+'</div>'}).join('');
+      ((x.pri||Number(x.cost)||Number(x.real)||x.note)?'<div class="s">'+[x.pri?'<b>'+priL(x)+'</b>':'',Number(x.cost)?L('Anggaran ','Est. ')+hm(x.cost):'',Number(x.real)?L('Sebenar ','Actual ')+hm(x.real):'',esc(x.note||'')].filter(Boolean).join(' · ')+'</div>':'')+'</div></div>').join(''):'')+'</div>'}).join('');
   if(!S().bbSeed)h+='<div class="acts"><button class="btn sm" data-pg="seed">'+L('Tambah senarai newborn','Add newborn list')+'</button></div>';
   return h}
 function renderHamil(){
   const g=pgD();$('#pgSeg').hidden=!g;
   document.querySelectorAll('#pgSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===pgTab));
   document.querySelectorAll('#hamil .pgc').forEach(c=>c.hidden=g?c.dataset.k!==pgTab:c.dataset.k!=='w');
-  if(!g){$('#pgW').innerHTML='<div class="card" style="text-align:center"><div class="pgEmo">🤰</div><h2 style="justify-content:center">'+L('Tracker kandungan','Pregnancy tracker')+'</h2><p class="small">'+L('Masukkan tarikh hari pertama haid terakhir (LMP), atau EDD dari doktor. App akan kira minggu, saiz baby dan hari lagi.','Enter the first day of the last period (LMP), or the due date from the doctor. The app works out the week, baby size and days to go.')+'</p><button class="btn p" style="width:100%" data-pg="set">'+L('Mula','Start')+'</button></div>';return}
+  if(!g){$('#pgW').innerHTML='<div class="card" style="text-align:center"><div class="pgEmo">🤰</div><h2 style="justify-content:center">'+L('Tracker kandungan','Pregnancy tracker')+'</h2><p class="small">'+L('Masukkan tarikh hari pertama haid terakhir (LMP), atau EDD dari doktor. App akan kira minggu, saiz baby dan hari lagi.','Enter the first day of the last period (LMP), or the due date from the doctor. The app works out the week, baby size and days to go.')+'</p><button class="btn p" style="width:100%" data-pg="set">'+L('Mula','Start')+'</button><div class="acts" style="justify-content:center"><button class="btn sm" data-pg="prep">'+L('Masukkan data persiapan','Import preparation data')+'</button></div></div>';return}
   if(pgTab==='w')$('#pgW').innerHTML=pgWeek(g);
   else if(pgTab==='c')$('#pgC').innerHTML=pgCheck(g);
   else if(pgTab==='k')$('#pgK').innerHTML=pgKick();
@@ -995,7 +1057,7 @@ $('#hamil').addEventListener('click',e=>{
   const t=e.target.closest('[data-v],[data-pw],[data-pg],[data-ap],[data-kk],[data-kd],[data-cc],[data-bk],[data-be],[data-bf],[data-bn]');if(!t)return;const ds=t.dataset;
   if(ds.v){pgTab=ds.v;LSset('pgtab',pgTab);pgW=null;render();return}
   if(ds.pw!=null){const g=pgD();if(!g)return;pgW=ds.pw==='0'?null:Math.max(4,Math.min(42,(pgW??Math.max(4,Math.min(42,g.w)))+Number(ds.pw)));render();return}
-  if(ds.pg){({set:pregForm,appt:()=>apptForm(),tx:babyTx,bb:()=>bbForm(),seed:bbSeed})[ds.pg]();return}
+  if(ds.pg){({set:pregForm,appt:()=>apptForm(),tx:babyTx,bb:()=>bbForm(),seed:bbSeed,prep:prepForm})[ds.pg]();return}
   if(ds.ap){const a=D.appt[ds.ap];if(a)apptForm(a);return}
   if(ds.bf){bbOpen.has(ds.bf)?bbOpen.delete(ds.bf):(bbOpen.add(ds.bf),bbLast=ds.bf);render();return}
   if(ds.bn){bbForm(null,ds.bn);return}
@@ -1120,7 +1182,7 @@ let slow=setTimeout(()=>setSync('Sambungan lambat…'),10000);
   const showGate=v=>{gate.classList.add('on');$('#gLogin').hidden=!!v;$('#gVerify').hidden=!v;$('#gSub').textContent=v?L('Kami dah hantar email pengesahan. Tekan link dalam email itu, kemudian tekan butang di bawah.','We sent a verification email. Tap the link in it, then tap the button below.'):L('Log masuk untuk sambung data keluarga.','Sign in to connect to your family data.');i18n(gate)};
   function start(u){
     gate.classList.remove('on');$('#acct').textContent=u.email;
-    db={doc:p=>fs.doc(base+p),collection:c=>fs.collection(base+c)};mode='db';const got=new Set();
+    db={doc:p=>fs.doc(base+p),collection:c=>fs.collection(base+c),batch:()=>fs.batch()};mode='db';const got=new Set();
     COLS.forEach(c=>{unsubs.push(db.collection(c).onSnapshot(snap=>{
       const o={};snap.docs.forEach(d=>{const x=d.data();if(x&&x.id)o[x.id]=x});D[c]=o;
       got.add(c);if(got.size>=COLS.length){clearTimeout(slow);setSync(snap.metadata.fromCache?'Offline · akan sync':'Dikongsi · live')}
